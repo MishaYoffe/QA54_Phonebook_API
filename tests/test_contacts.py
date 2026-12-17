@@ -1,3 +1,6 @@
+from dataclasses import asdict
+
+import pytest
 import requests
 
 from config import API_BASE_URL
@@ -17,15 +20,30 @@ def test_get_contacts_with_token_success(auth_headers):
     assert isinstance(body["contacts"], list)
 
 
-def test_add_contact(auth_headers):
-    new_contact = {
-        "name": "Kristina",
-        "lastName": "Tomash",
-        "email": "test123@gmail.com",
-        "phone": "0534343434",
-        "address": "Tel Aviv",
-        "description": "test contact"
-    }
+@pytest.mark.parametrize(
+    "auth_token",[
+        pytest.param("Bearer 12345ertryrt", id="Bearer token"),
+        pytest.param("Bearer", id="Bearer token empty"),
+        pytest.param("Basic 12345ertryrt", id="Bearer token wrong")
+
+     ]
+
+)
+
+def test_get_contacts_with_format_token(auth_token):
+
+    response = requests.get(f"{API_BASE_URL}/v1/contacts", headers={"Authorization": auth_token})
+
+    assert response.status_code == 401
+
+    assert "message" in response.json()
+
+
+
+
+
+def test_add_contact(auth_headers, contact_data):
+    new_contact = asdict(contact_data)
 
     response = requests.post(f"{API_BASE_URL}/v1/contacts", json=new_contact, headers=auth_headers)
     assert response.status_code == 200
@@ -48,4 +66,21 @@ def test_add_contact(auth_headers):
 
     assert len(contactsMatching)>0
 
+
+@pytest.mark.parametrize(
+    "req_fields",[
+        "name", "lastName", "address",
+    ]
+)
+
+def test_add_contact_with_req_fields(auth_headers, contact_data, req_fields):
+
+    payload = asdict(contact_data)
+
+    del payload[req_fields]
+
+    response = requests.post(f"{API_BASE_URL}/v1/contacts", json=payload, headers=auth_headers)
+
+    assert response.status_code == 400
+    assert req_fields in response.json()["message"]
 
