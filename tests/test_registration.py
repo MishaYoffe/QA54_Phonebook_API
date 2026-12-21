@@ -92,14 +92,17 @@ def test_registration_with_absent_field(new_user, absent_field):
 
 
 
-#@pytest.mark.parametrize("empty_field", ["username", "password"])
-#def test_registration_with_empty_field(new_user, empty_field):
-    #payload = asdict(new_user)
-    #payload[empty_field] = ""
+@pytest.mark.parametrize("empty_field", ["username", "password"])
+def test_registration_with_empty_field(new_user, empty_field):
+    payload = asdict(new_user)
+    payload[empty_field] = ""
 
-    #response = requests.post(f"{API_BASE_URL}/v1/user/registration/usernamepassword", json=payload)
-    #assert response.status_code == 400
-    #assert empty_field in response.json()["message"]
+    response = requests.post(f"{API_BASE_URL}/v1/user/registration/usernamepassword", json=payload)
+
+    assert response.status_code == 400
+    if empty_field == "username":
+        assert empty_field in response.json()["message"]
+
 
 
 

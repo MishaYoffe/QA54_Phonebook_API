@@ -1,4 +1,5 @@
 import uuid
+from dataclasses import asdict
 
 import pytest
 
@@ -87,3 +88,13 @@ def contact_data():
         faker.sentence(nb_words=4)
 
     )
+
+
+@pytest.fixture
+def created_contact(auth_headers,contact_data):
+    payload = asdict(contact_data)
+    response = requests.post(f"{API_BASE_URL}/v1/contacts", json=payload, headers=auth_headers)
+    assert response.status_code == 200
+
+    payload["id"] = response.json()["message"].split(": ")[1]
+    return payload
